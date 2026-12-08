@@ -1,0 +1,13 @@
+{
+  "name": "socialrunners",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website for Social Runners Valencia",
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

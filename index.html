@@ -1,179 +1,315 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Social Runners Valencia | Community Runs</title>
+    <title>Social Runners Valencia | Running social a ritmo suave</title>
     <meta
       name="description"
-      content="Social Runners Valencia — an easy-paced running community in Valencia, Spain. Join our regular group runs and meet other runners through our Meetup group."
+      content="Social Runners Valencia: un sábado al mes corremos 5 km a ritmo de conversación desde el Puente de Serranos y luego tomamos un café. Todos los niveles, en español e inglés."
     />
+    <link rel="canonical" href="https://socialrunners.es/" />
+    <meta name="theme-color" content="#2a1530" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph / social sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://socialrunners.es/" />
     <meta property="og:site_name" content="Social Runners Valencia" />
-    <meta property="og:title" content="Social Runners Valencia | Community Runs" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:title" content="Social Runners Valencia | Running social a ritmo suave" />
     <meta
       property="og:description"
-      content="Social Runners Valencia — an easy-paced running community in Valencia, Spain. Join our regular group runs and meet other runners through our Meetup group."
+      content="One Saturday a month, 10:00 at Puente de Serranos: an easy 5 km run, then coffee. All levels, Spanish and English."
     />
-    <meta
-      property="og:image"
-      content="https://socialrunners.es/images/social-runners-share.png"
-    />
-
-    <!-- Twitter/X -->
+    <meta property="og:image" content="https://socialrunners.es/images/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="800" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Social Runners Valencia | Community Runs" />
-    <meta
-      name="twitter:description"
-      content="Social Runners Valencia — an easy-paced running community in Valencia, Spain. Join our regular group runs and meet other runners through our Meetup group."
-    />
-    <meta
-      name="twitter:image"
-      content="https://socialrunners.es/images/social-runners-share.png"
-    />
 
-    <link rel="icon" type="image/png" href="images/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png" />
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+
     <link rel="stylesheet" href="styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SportsClub",
+        "name": "Social Runners Valencia",
+        "url": "https://socialrunners.es/",
+        "sport": "Running",
+        "areaServed": "Valencia, Spain",
+        "location": {
+          "@type": "Place",
+          "name": "Puente de Serranos",
+          "address": "Puente de Serranos, Valencia, Spain",
+          "hasMap": "https://maps.app.goo.gl/UsYmmwjTz7rKwkni6"
+        },
+        "sameAs": ["https://www.meetup.com/valencia-social-runners/"]
+      }
+    </script>
   </head>
 
   <body>
-    <header class="nav-wrap">
-      <nav class="nav" aria-label="Primary">
-        <a class="brand" href="#intro" data-i18n="nav.brand"></a>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">Saltar al contenido</a>
+
+    <header class="site-header">
+      <nav class="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.label">
+        <a class="brand" href="#top">Social Runners <span class="brand-city">Valencia</span></a>
 
         <button
           class="nav-toggle"
           type="button"
-          aria-label="Toggle navigation"
           aria-expanded="false"
+          aria-controls="site-menu"
+          aria-label="Abrir menú"
+          data-i18n-attr="aria-label:nav.toggle"
         >
-          <span class="nav-toggle-line"></span>
-          <span class="nav-toggle-line"></span>
-          <span class="nav-toggle-line"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
         </button>
 
-        <div class="nav-right">
-          <div class="nav-links">
-            <a href="#intro" data-i18n="nav.home"></a>
-            <a href="#about" data-i18n="nav.about"></a>
-            <a href="#runs" data-i18n="nav.runs"></a>
-            <a
-              href="https://www.meetup.com/valencia-social-runners/"
-              target="_blank"
-              rel="noopener"
-              class="nav-signup"
-              data-i18n="nav.signup"
-            ></a>
+        <div class="nav-menu" id="site-menu">
+          <ul class="nav-links">
+            <li><a href="#join" data-i18n="nav.when">Cuándo y dónde</a></li>
+            <li><a href="#about" data-i18n="nav.about">Sobre el grupo</a></li>
+            <li class="nav-photos" hidden><a href="#photos" data-i18n="nav.photos">Fotos</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">Preguntas</a></li>
+          </ul>
+
+          <div class="lang-toggle" role="group" aria-label="Idioma" data-i18n-attr="aria-label:nav.language">
+            <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="true">ES</button>
+            <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
           </div>
 
-          <div class="lang-toggle" aria-label="Language selector">
-            <button type="button" data-lang="es" class="lang-btn">ES</button>
-            <span class="lang-separator">/</span>
-            <button type="button" data-lang="en" class="lang-btn active">EN</button>
-          </div>
+          <a
+            class="button button-small"
+            href="https://www.meetup.com/valencia-social-runners/"
+            target="_blank"
+            rel="noopener"
+            data-i18n="nav.signup"
+          >Apúntate en Meetup</a>
         </div>
       </nav>
     </header>
 
-    <main class="page">
-      <section id="intro" class="hero" aria-labelledby="hero-title">
-        <header class="hero-content">
-          <h1 id="hero-title" data-i18n="hero.title"></h1>
-          <p data-i18n="hero.body"></p>
-        </header>
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <h1 id="hero-title" data-i18n="hero.title">Correr al ritmo de la charla</h1>
+          <p class="lead" data-i18n="hero.lead">
+            Un sábado al mes corremos 5 km a un ritmo suave, de los que permiten hablar, y después
+            tomamos un café cerca. Todos los niveles, en español e inglés.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="button"
+              href="https://www.meetup.com/valencia-social-runners/events/"
+              target="_blank"
+              rel="noopener"
+              data-i18n="hero.cta"
+            >Ver la próxima quedada en Meetup</a>
+            <a class="text-link" href="#join" data-i18n="hero.secondary">Cómo funciona</a>
+          </div>
+        </div>
+
+        <figure class="hero-photo">
+          <picture>
+            <source
+              type="image/webp"
+              srcset="images/group-800.webp 800w, images/group.webp 1600w"
+              sizes="(max-width: 900px) 100vw, 560px"
+            />
+            <img
+              src="images/group.jpg"
+              srcset="images/group-800.jpg 800w, images/group.jpg 1600w"
+              sizes="(max-width: 900px) 100vw, 560px"
+              width="1600"
+              height="1200"
+              alt="Seis corredores del grupo sonriendo juntos en la calle después de una carrera en Valencia"
+              data-i18n-attr="alt:hero.photoAlt"
+              fetchpriority="high"
+            />
+          </picture>
+        </figure>
       </section>
 
-      <div class="hero-illustration">
+      <!-- WHEN & WHERE + HOW TO JOIN -->
+      <section class="join" id="join" aria-labelledby="join-title">
+        <h2 id="join-title" data-i18n="join.title">Cuándo y dónde</h2>
+
+        <div class="join-grid">
+          <div class="bib" aria-label="Datos de la quedada" data-i18n-attr="aria-label:bib.label">
+            <p class="bib-distance">5&nbsp;km</p>
+            <p class="bib-pace" data-i18n="bib.pace">a ritmo de conversación</p>
+
+            <dl class="bib-facts">
+              <div>
+                <dt data-i18n="bib.whenLabel">Cuándo</dt>
+                <dd>
+                  <span class="bib-strong" data-i18n="bib.when">Un sábado al mes, 10:00</span>
+                  <span class="bib-note" data-i18n="bib.whenNote">La fecha de cada mes está en Meetup</span>
+                </dd>
+              </div>
+              <div>
+                <dt data-i18n="bib.whereLabel">Dónde</dt>
+                <dd>
+                  <span class="bib-strong" data-i18n="bib.where">Puente de Serranos, sobre el puente</span>
+                  <a
+                    class="bib-link"
+                    href="https://maps.app.goo.gl/UsYmmwjTz7rKwkni6"
+                    target="_blank"
+                    rel="noopener"
+                    data-i18n="bib.map"
+                  >Ver el punto exacto en el mapa</a>
+                </dd>
+              </div>
+              <div>
+                <dt data-i18n="bib.afterLabel">Después</dt>
+                <dd data-i18n="bib.after">Café por la zona</dd>
+              </div>
+              <div>
+                <dt data-i18n="bib.langLabel">Idiomas</dt>
+                <dd data-i18n="bib.lang">Español e inglés</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="steps-block">
+            <h3 data-i18n="steps.title">Cómo unirte a una quedada</h3>
+            <ol class="steps">
+              <li>
+                <span class="step-title" data-i18n="steps.one.title">Únete al grupo en Meetup</span>
+                <span class="step-body" data-i18n="steps.one.body">Busca Social Runners Valencia y pulsa «Unirse». Ahí publicamos cada quedada.</span>
+              </li>
+              <li>
+                <span class="step-title" data-i18n="steps.two.title">Confirma tu asistencia</span>
+                <span class="step-body" data-i18n="steps.two.body">Mira qué sábado toca este mes y marca que vas.</span>
+              </li>
+              <li>
+                <span class="step-title" data-i18n="steps.three.title">Ven al Puente de Serranos a las 10:00</span>
+                <span class="step-body" data-i18n="steps.three.body">Nos vemos sobre el puente. Llega unos minutos antes y saluda; después de correr vamos a por un café.</span>
+              </li>
+            </ol>
+            <a
+              class="button"
+              href="https://www.meetup.com/valencia-social-runners/"
+              target="_blank"
+              rel="noopener"
+              data-i18n="steps.cta"
+            >Unirme al grupo en Meetup</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="about" id="about" aria-labelledby="about-title">
+        <h2 id="about-title" data-i18n="about.title">Sobre el grupo</h2>
+        <p class="about-intro" data-i18n="about.intro">
+          Queremos que correr sea algo social y tranquilo, no una competición. Aquí nadie mira el reloj
+          y nadie se queda atrás.
+        </p>
+
+        <div class="about-cols">
+          <div>
+            <h3 data-i18n="about.who.title">Para quién es</h3>
+            <p data-i18n="about.who.body">
+              Para quien disfruta de correr a ritmo suave y prefiere un grupo acogedor a un club competitivo.
+              Si estás empezando a correr, o eres nuevo en Valencia y quieres conocer gente, este es tu sitio.
+            </p>
+          </div>
+          <div>
+            <h3 data-i18n="about.expect.title">Qué puedes esperar</h3>
+            <p data-i18n="about.expect.body">
+              Una quedada al mes, una ruta sencilla de 5 km, cero presión con el ritmo y un café al terminar.
+              Lo importante es la gente, no los tiempos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHOTOS: filled from photos.js, hidden while that list is empty -->
+      <section class="photos" id="photos" aria-labelledby="photos-title" hidden>
+        <h2 id="photos-title" data-i18n="photos.title">Fotos de las quedadas</h2>
+        <ul class="photo-grid"></ul>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title" data-i18n="faq.title">Preguntas frecuentes</h2>
+
+        <div class="faq-list">
+          <details>
+            <summary data-i18n="faq.q1">¿Tengo que estar en forma o correr rápido?</summary>
+            <p data-i18n="faq.a1">No. Vamos a un ritmo con el que se puede hablar, y las personas que empiezan son muy bienvenidas.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q2">¿Cada cuánto quedáis?</summary>
+            <p data-i18n="faq.a2">Un sábado al mes a las 10:00. Publicamos la fecha de cada quedada en Meetup.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q3">¿Dónde quedamos exactamente?</summary>
+            <p>
+              <span data-i18n="faq.a3">Sobre el Puente de Serranos, en el punto marcado en este mapa:</span>
+              <a href="https://maps.app.goo.gl/UsYmmwjTz7rKwkni6" target="_blank" rel="noopener" data-i18n="faq.a3link">ver punto de encuentro</a>
+            </p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q4">¿Qué hacemos después?</summary>
+            <p data-i18n="faq.a4">Vamos a tomar un café cerca. Es opcional: quédate si te apetece.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q5">¿Necesito hablar español?</summary>
+            <p data-i18n="faq.a5">No. En el grupo se habla español e inglés, así que puedes usar el que prefieras.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q6">¿Qué tengo que llevar?</summary>
+            <p data-i18n="faq.a6">Zapatillas cómodas, agua y lo que uses normalmente para correr. Nada más.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CLOSING CTA -->
+      <section class="closing" aria-labelledby="closing-title">
+        <h2 id="closing-title" data-i18n="closing.title">¡Nos vemos en el puente!</h2>
+        <p data-i18n="closing.body">Un sábado al mes, a las 10:00, en el Puente de Serranos.</p>
         <a
-          href="https://www.meetup.com/valencia-social-runners/"
+          class="button"
+          href="https://www.meetup.com/valencia-social-runners/events/"
           target="_blank"
           rel="noopener"
-        >
-          <img
-            src="images/social-runners-share.png"
-            alt="Social Runners community running together at sunset in Valencia"
-          />
-        </a>
-      </div>
-
-      <section id="about" aria-labelledby="about-title">
-        <header class="section-title">
-          <h2 id="about-title" data-i18n="about.title"></h2>
-          <p data-i18n="about.body"></p>
-        </header>
-
-        <div class="card-list">
-          <article class="card">
-            <h3 data-i18n="about.who.title"></h3>
-            <p data-i18n="about.who.body"></p>
-          </article>
-
-          <article class="card">
-            <h3 data-i18n="about.expect.title"></h3>
-            <p data-i18n="about.expect.body"></p>
-          </article>
-        </div>
-
-        <a class="to-top" href="#intro" data-i18n="footer.backToTop"></a>
-      </section>
-
-      <section id="runs" aria-labelledby="runs-title">
-        <header class="section-title">
-          <h2 id="runs-title" data-i18n="runs.title"></h2>
-          <p data-i18n="runs.body"></p>
-        </header>
-
-        <div class="card-list">
-          <article class="card runs-card">
-            <h3 data-i18n="runs.how.title"></h3>
-
-            <ol class="run-steps">
-              <li>
-                <span data-i18n="runs.steps.join.prefix"></span>
-                <a
-                  href="https://www.meetup.com/valencia-social-runners/"
-                  target="_blank"
-                  rel="noopener"
-                  data-i18n="runs.steps.join.name"
-                ></a>
-                <span data-i18n="runs.steps.join.suffix"></span>
-              </li>
-              <li data-i18n="runs.steps.rsvp"></li>
-              <li data-i18n="runs.steps.meet"></li>
-            </ol>
-
-            <p class="run-cta">
-              <a
-                href="https://www.meetup.com/valencia-social-runners/"
-                target="_blank"
-                rel="noopener"
-                data-i18n="runs.how.cta"
-              ></a>
-            </p>
-          </article>
-        </div>
-
-        <a class="to-top" href="#intro" data-i18n="footer.backToTop"></a>
+          data-i18n="closing.cta"
+        >Ver la próxima quedada</a>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="page footer-row">
-        <span>
-          <span data-i18n="footer.copy.prefix"></span>
-          <span id="year"></span>
-          <span data-i18n="footer.copy.suffix"></span>
-        </span>
-        <a class="to-top" href="#intro" data-i18n="footer.backToTop"></a>
+      <div class="footer-inner">
+        <p>© <span id="year">2026</span> Social Runners Valencia</p>
+        <a
+          href="https://www.meetup.com/valencia-social-runners/"
+          target="_blank"
+          rel="noopener"
+          data-i18n="footer.meetup"
+        >Social Runners Valencia en Meetup</a>
       </div>
     </footer>
 
-    <script src="locales/es.js"></script>
+    <!-- Photo viewer -->
+    <dialog class="lightbox" aria-label="Foto" data-i18n-attr="aria-label:photos.viewer">
+      <img alt="" />
+      <p class="lightbox-caption"></p>
+      <button type="button" class="lightbox-close" aria-label="Cerrar" data-i18n-attr="aria-label:photos.close">×</button>
+    </dialog>
+
+    <script src="photos.js"></script>
     <script src="locales/en.js"></script>
+    <script src="site-utils.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
