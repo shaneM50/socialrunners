@@ -25,20 +25,24 @@ so search engines always see both pages.
 
 ## Editing content
 
-- Run details (day, time, meeting point) appear in the hero, the 5 km card, the steps, the FAQ and the
-  closing section. Search for "Serranos" or "10:00" in `index.html` and `locales/en.js`.
-- Site-wide settings (domain, Meetup and map links) are in `site.config.js`.
+**Run details** (time, meeting place, distance, Meetup and map links) live in one place:
+`details` in `site.config.js`. In `index.html` and `locales/en.js` they are written as placeholders
+(`{{time}}`, `{{place}}`, `{{distance}}`, `{{meetupUrl}}`, `{{meetupEventsUrl}}`, `{{mapUrl}}`),
+which the build fills in on both pages. To change the time, change it once in `site.config.js`.
+The tests fail if a detail is typed out by hand or a placeholder name is misspelled.
 
-To preview: open `index.html` for the Spanish template, or run `npm run build` and open
-`dist/index.html`, which links to the English page too.
+The domain is also in `site.config.js` (`baseUrl`).
+
+Because of the placeholders, opening `index.html` directly shows `{{time}}` etc. To see the finished
+pages, run `npm run build` and open `dist/index.html`.
 
 ## Photos
 
 The main photo is `images/group.jpg`, with `group.webp`, `group-800.jpg` and `group-800.webp`
 (smaller versions for phones). Replace all four to change it.
 
-Link previews (WhatsApp, social media) use `images/share-es.jpg` and `images/share-en.jpg`:
-the group photo with the name and run details, 1200×630.
+Link previews (WhatsApp, social media) use `images/og-image.jpg`: the group photo with the
+group's name, 1200×630. It has no dates, times or places, so it doesn't go out of date.
 
 To add a photo to the gallery:
 
@@ -94,6 +98,11 @@ The site is hosted on Netlify and deployed by GitHub Actions (`.github/workflows
 
 You can follow each run in the repo's **Actions** tab, and re-run a deploy there with **Run workflow**.
 
+The Netlify CLI version used for deploying is pinned (`NETLIFY_CLI_VERSION` in the workflow), so a new
+release can't change deploys unexpectedly; update it now and then. Dependabot
+(`.github/dependabot.yml`) opens a pull request each month when a GitHub Action has a new version;
+the tests run on it, and you merge it if they pass.
+
 ### One-time setup
 
 - **Netlify:** stop Netlify's own builds so it doesn't deploy untested code. At app.netlify.com, open the
@@ -109,17 +118,18 @@ You can follow each run in the repo's **Actions** tab, and re-run a deploy there
 ```text
 index.html          Spanish page, and the template for the English one
 locales/en.js       English translations (used by the build)
-site.config.js      Domain, Meetup and map links, language page paths
+site.config.js      Run details, links, domain, language page paths
 styles.css          Styles
 site-utils.js       Small helpers used by script.js (tested in tests/)
 script.js           Language switch, mobile menu, gallery, footer year
 photos.js           List of gallery photos
 404.html            Page-not-found page
-images/             Photos, icons and link-preview images
+images/             Photos, icons and the link-preview image (og-image.jpg)
 _headers            Netlify security headers
 tools/build.js      Builds dist/ for deployment
 tools/render.js     Creates each language's page from the template
 tests/              Tests, run with npm test
 .github/workflows/  Test and deploy workflow
+.github/dependabot.yml  Monthly update checks for GitHub Actions
 package.json        npm test and npm run build
 ```

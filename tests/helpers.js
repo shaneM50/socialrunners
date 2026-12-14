@@ -34,4 +34,21 @@ function attrKeys() {
   return [...html.matchAll(/\sdata-i18n-attr="([^"]+)"/g)].flatMap((m) => parseAttrSpec(m[1]).map(([, key]) => key));
 }
 
-module.exports = { ROOT, read, exists, loadBrowserScript, html, textKeys, attrKeys };
+// Local files a page asks for (src, href, srcset), resolved from where the page lives.
+// Returns [{ ref, file }]: ref as written, file as a path from the site root.
+// Links ending in "/" resolve to that folder's index.html; "/x" is from the site root.
+function localRefs(pageHtml, fromFile = 'index.html') {
+  const path = require('node:path');
+  const refs = [
+    ...[...pageHtml.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]),
+    ...[...pageHtml.matchAll(/\ssrcset="([^"]+)"/g)]
+      .flatMap((m) => m[1].split(',').map((candidate) => candidate.trim().split(/\s+/)[0])),
+  ].filter((ref) => !/^(https?:|mailto:|tel:|data:|\{\{)/.test(ref));
+  return refs.map((ref) => {
+    let file = ref.startsWith('/') ? ref.slice(1) : path.posix.join(path.posix.dirname(fromFile), ref);
+    if (ref.endsWith('/') || file === '.' || file === '') file = path.posix.join(file, 'index.html');
+    return { ref, file };
+  });
+}
+
+module.exports = { ROOT, read, exists, loadBrowserScript, html, textKeys, attrKeys, localRefs };

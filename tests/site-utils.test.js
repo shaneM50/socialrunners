@@ -50,15 +50,6 @@ test('parseAttrSpec skips broken pairs', () => {
   assert.deepEqual(U.parseAttrSpec('alt:,:key,ok:yes'), [['ok', 'yes']]);
 });
 
-test('translate falls back to Spanish when English is missing', () => {
-  const dicts = { es: { a: 'Hola', b: 'Adiós' }, en: { a: 'Hello' } };
-  assert.equal(U.translate(dicts, 'en', 'a'), 'Hello');
-  assert.equal(U.translate(dicts, 'en', 'b'), 'Adiós');
-  assert.equal(U.translate(dicts, 'es', 'a'), 'Hola');
-  assert.equal(U.translate(dicts, 'xx', 'a'), 'Hola');
-  assert.equal(U.translate(dicts, 'en', 'missing'), undefined);
-});
-
 test('formatPhotoDate shows month and year in each language', () => {
   assert.equal(U.formatPhotoDate('2026-11', 'en'), 'November 2026');
   assert.equal(U.formatPhotoDate('2026-11', 'es'), 'noviembre de 2026');

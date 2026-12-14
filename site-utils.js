@@ -29,13 +29,6 @@
       .filter((pair) => pair.length === 2 && pair[0] && pair[1]);
   }
 
-  // Look a key up in the chosen language, falling back to Spanish.
-  function translate(dictionaries, lang, key) {
-    const dict = dictionaries[lang] || {};
-    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
-    return (dictionaries.es || {})[key];
-  }
-
   // '2026-11' -> 'noviembre de 2026' / 'November 2026'; anything else -> ''
   function formatPhotoDate(date, lang) {
     const match = YEAR_MONTH.exec(String(date || ''));
@@ -76,7 +69,6 @@
     normaliseText,
     pickLanguage,
     parseAttrSpec,
-    translate,
     formatPhotoDate,
     photoText,
     photoProblems,

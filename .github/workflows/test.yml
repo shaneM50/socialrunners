@@ -31,8 +31,11 @@ jobs:
           node-version: 22
       - run: npm run build
       - name: Deploy to Netlify
-        run: npx --yes netlify-cli deploy --prod --dir dist --no-build --message "$COMMIT"
+        # Pinned so a new Netlify CLI release can't change deploys unexpectedly.
+        # To update: change NETLIFY_CLI_VERSION (releases: https://www.netlify.com/changelog/tag/cli/).
+        run: npx --yes "netlify-cli@$NETLIFY_CLI_VERSION" deploy --prod --dir dist --no-build --message "$COMMIT"
         env:
+          NETLIFY_CLI_VERSION: 27.18.0
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           COMMIT: ${{ github.sha }}

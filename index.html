@@ -7,7 +7,7 @@
     <title data-i18n="meta.title">Social Runners Valencia | Running social a ritmo suave</title>
     <meta
       name="description"
-      content="Social Runners Valencia: un sábado al mes corremos 5 km a ritmo de conversación desde el Puente de Serranos y luego tomamos un café. Todos los niveles, en español e inglés."
+      content="Social Runners Valencia: un sábado al mes corremos {{distance}} a ritmo de conversación desde el {{place}} y luego tomamos un café. Todos los niveles, en español e inglés."
       data-i18n-attr="content:meta.description"
     />
     <meta name="theme-color" content="#2a1530" />
@@ -56,7 +56,7 @@
 
           <a
             class="button button-small"
-            href="https://www.meetup.com/valencia-social-runners/"
+            href="{{meetupUrl}}"
             target="_blank"
             rel="noopener"
             data-i18n="nav.signup"
@@ -71,13 +71,13 @@
         <div class="hero-text">
           <h1 id="hero-title" data-i18n="hero.title">Correr al ritmo de la charla</h1>
           <p class="lead" data-i18n="hero.lead">
-            Un sábado al mes corremos 5 km a un ritmo suave, de los que permiten hablar, y después
+            Un sábado al mes corremos {{distance}} a un ritmo suave, de los que permiten hablar, y después
             tomamos un café cerca. Todos los niveles, en español e inglés.
           </p>
           <div class="hero-actions">
             <a
               class="button"
-              href="https://www.meetup.com/valencia-social-runners/events/"
+              href="{{meetupEventsUrl}}"
               target="_blank"
               rel="noopener"
               data-i18n="hero.cta"
@@ -113,24 +113,24 @@
 
         <div class="join-grid">
           <div class="bib" aria-label="Datos de la quedada" data-i18n-attr="aria-label:bib.label">
-            <p class="bib-distance">5&nbsp;km</p>
+            <p class="bib-distance">{{distance}}</p>
             <p class="bib-pace" data-i18n="bib.pace">a ritmo de conversación</p>
 
             <dl class="bib-facts">
               <div>
                 <dt data-i18n="bib.whenLabel">Cuándo</dt>
                 <dd>
-                  <span class="bib-strong" data-i18n="bib.when">Un sábado al mes, 10:00</span>
+                  <span class="bib-strong" data-i18n="bib.when">Un sábado al mes, {{time}}</span>
                   <span class="bib-note" data-i18n="bib.whenNote">La fecha de cada mes está en Meetup</span>
                 </dd>
               </div>
               <div>
                 <dt data-i18n="bib.whereLabel">Dónde</dt>
                 <dd>
-                  <span class="bib-strong" data-i18n="bib.where">Puente de Serranos, sobre el puente</span>
+                  <span class="bib-strong" data-i18n="bib.where">{{place}}, sobre el puente</span>
                   <a
                     class="bib-link"
-                    href="https://maps.app.goo.gl/UsYmmwjTz7rKwkni6"
+                    href="{{mapUrl}}"
                     target="_blank"
                     rel="noopener"
                     data-i18n="bib.map"
@@ -160,13 +160,13 @@
                 <span class="step-body" data-i18n="steps.two.body">Mira qué sábado toca este mes y marca que vas.</span>
               </li>
               <li>
-                <span class="step-title" data-i18n="steps.three.title">Ven al Puente de Serranos a las 10:00</span>
+                <span class="step-title" data-i18n="steps.three.title">Ven al {{place}} a las {{time}}</span>
                 <span class="step-body" data-i18n="steps.three.body">Nos vemos sobre el puente. Llega unos minutos antes y saluda; después de correr vamos a por un café.</span>
               </li>
             </ol>
             <a
               class="button"
-              href="https://www.meetup.com/valencia-social-runners/"
+              href="{{meetupUrl}}"
               target="_blank"
               rel="noopener"
               data-i18n="steps.cta"
@@ -194,7 +194,7 @@
           <div>
             <h3 data-i18n="about.expect.title">Qué puedes esperar</h3>
             <p data-i18n="about.expect.body">
-              Una quedada al mes, una ruta sencilla de 5 km, cero presión con el ritmo y un café al terminar.
+              Una quedada al mes, una ruta sencilla de {{distance}}, cero presión con el ritmo y un café al terminar.
               Lo importante es la gente, no los tiempos.
             </p>
           </div>
@@ -218,13 +218,13 @@
           </details>
           <details>
             <summary data-i18n="faq.q2">¿Cada cuánto quedáis?</summary>
-            <p data-i18n="faq.a2">Un sábado al mes a las 10:00. Publicamos la fecha de cada quedada en Meetup.</p>
+            <p data-i18n="faq.a2">Un sábado al mes a las {{time}}. Publicamos la fecha de cada quedada en Meetup.</p>
           </details>
           <details>
             <summary data-i18n="faq.q3">¿Dónde quedamos exactamente?</summary>
             <p>
-              <span data-i18n="faq.a3">Sobre el Puente de Serranos, en el punto marcado en este mapa:</span>
-              <a href="https://maps.app.goo.gl/UsYmmwjTz7rKwkni6" target="_blank" rel="noopener" data-i18n="faq.a3link">ver punto de encuentro</a>
+              <span data-i18n="faq.a3">Sobre el {{place}}, en el punto marcado en este mapa:</span>
+              <a href="{{mapUrl}}" target="_blank" rel="noopener" data-i18n="faq.a3link">ver punto de encuentro</a>
             </p>
           </details>
           <details>
@@ -245,10 +245,10 @@
       <!-- CLOSING CTA -->
       <section class="closing" aria-labelledby="closing-title">
         <h2 id="closing-title" data-i18n="closing.title">¡Nos vemos en el puente!</h2>
-        <p data-i18n="closing.body">Un sábado al mes, a las 10:00, en el Puente de Serranos.</p>
+        <p data-i18n="closing.body">Un sábado al mes, a las {{time}}, en el {{place}}.</p>
         <a
           class="button"
-          href="https://www.meetup.com/valencia-social-runners/events/"
+          href="{{meetupEventsUrl}}"
           target="_blank"
           rel="noopener"
           data-i18n="closing.cta"
@@ -260,7 +260,7 @@
       <div class="footer-inner">
         <p>© <span id="year">2026</span> Social Runners Valencia</p>
         <a
-          href="https://www.meetup.com/valencia-social-runners/"
+          href="{{meetupUrl}}"
           target="_blank"
           rel="noopener"
           data-i18n="footer.meetup"

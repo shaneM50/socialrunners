@@ -7,10 +7,11 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { build } = require('../tools/build.js');
-const { render, spanishStrings, prefixRelativeUrls } = require('../tools/render.js');
+const { render, fillPlaceholders, spanishStrings, prefixRelativeUrls } = require('../tools/render.js');
+const { localRefs } = require('./helpers.js');
 const site = require('../site.config.js');
 const U = require('../site-utils.js');
-const EN = { ...require('../locales/en.js') };
+const EN_RAW = { ...require('../locales/en.js') };
 
 const out = build(fs.mkdtempSync(path.join(os.tmpdir(), 'socialrunners-build-')));
 test.after(() => fs.rmSync(out, { recursive: true, force: true }));
@@ -29,23 +30,14 @@ function decode(s) {
   return s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
-// Local files a page asks for, resolved from where the page lives.
-function localRefs(html, fromFile) {
-  const refs = [
-    ...[...html.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]),
-    ...[...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((c) => c.trim().split(/\s+/)[0])),
-  ].filter((ref) => !/^(https?:|mailto:|tel:|data:)/.test(ref));
-  return refs.map((ref) => {
-    const resolved = ref.startsWith('/') ? ref.slice(1) : path.posix.join(path.posix.dirname(fromFile), ref);
-    return { ref, file: resolved.endsWith('/') || resolved === '.' || resolved === '' ? path.posix.join(resolved, 'index.html') : resolved };
-  });
-}
+// English text as it should appear on the page: placeholders filled in.
+const EN = Object.fromEntries(Object.entries(EN_RAW).map(([k, v]) => [k, decode(fillPlaceholders(v))]));
 
 /* ---------- Files ---------- */
 
 test('the build contains both pages, shared files, 404, sitemap and robots', () => {
   for (const file of ['index.html', 'en/index.html', '404.html', 'sitemap.xml', 'robots.txt', '_headers',
-    'styles.css', 'script.js', 'site-utils.js', 'photos.js', 'images/share-es.jpg', 'images/share-en.jpg']) {
+    'styles.css', 'script.js', 'site-utils.js', 'photos.js', 'images/og-image.jpg']) {
     assert.ok(has(file), file + ' is missing from the build');
   }
 });
@@ -97,16 +89,17 @@ test('each page declares its own language', () => {
 test('the English page is fully translated', () => {
   const wrong = Object.keys(EN).filter((key) => {
     const text = textOf(pages.en, key);
-    return text !== undefined && text !== U.normaliseText(EN[key]);
+    return text !== undefined && decode(text) !== U.normaliseText(EN[key]);
   });
   assert.deepEqual(wrong, []);
   assert.equal(textOf(pages.en, 'hero.title'), EN['hero.title']);
 });
 
 test('the English page has translated attributes (alt text, labels, description)', () => {
-  assert.ok(pages.en.includes(`content="${EN['meta.description']}"`));
-  assert.ok(decode(pages.en).includes(`alt="${EN['hero.photoAlt']}"`));
-  assert.ok(pages.en.includes(`data-open-label="${EN['photos.open']}"`));
+  const page = decode(pages.en);
+  assert.ok(page.includes(`content="${EN['meta.description']}"`));
+  assert.ok(page.includes(`alt="${EN['hero.photoAlt']}"`));
+  assert.ok(page.includes(`data-open-label="${EN['photos.open']}"`));
 });
 
 test('the Spanish page keeps the Spanish text', () => {
@@ -140,8 +133,8 @@ for (const [lang, html] of Object.entries(pages)) {
     assert.ok(html.includes(`hreflang="x-default" href="${site.baseUrl}/"`));
   });
 
-  test(`${lang}: social preview uses the group photo in this language`, () => {
-    assert.ok(html.includes(`<meta property="og:image" content="${site.baseUrl}/images/share-${lang}.jpg" />`));
+  test(`${lang}: social preview uses the group photo`, () => {
+    assert.ok(html.includes(`<meta property="og:image" content="${site.baseUrl}/images/og-image.jpg" />`));
     assert.ok(html.includes(`<meta property="og:url" content="${url}" />`));
     assert.ok(html.includes(`<meta property="og:locale" content="${site.pages[lang].locale}" />`));
     assert.match(html, /og:title" content="[^"]+"/);
@@ -159,12 +152,20 @@ for (const [lang, html] of Object.entries(pages)) {
 
   test(`${lang}: no build placeholder is left behind`, () => {
     assert.doesNotMatch(html, /build:seo/);
+    assert.doesNotMatch(html, /\{\{|\}\}/);
+  });
+
+  test(`${lang}: shows the run details from site.config.js`, () => {
+    const page = decode(html);
+    for (const key of ['time', 'place', 'distance', 'meetupUrl', 'meetupEventsUrl', 'mapUrl']) {
+      assert.ok(page.includes(site.details[key]), key);
+    }
   });
 }
 
-test('the preview images are 1200x630 JPEGs', () => {
-  for (const lang of ['es', 'en']) {
-    const buf = fs.readFileSync(path.join(out, `images/share-${lang}.jpg`));
+test('the preview image is a 1200x630 JPEG', () => {
+  {
+    const buf = fs.readFileSync(path.join(out, 'images/og-image.jpg'));
     assert.equal(buf[0], 0xff); assert.equal(buf[1], 0xd8); // JPEG
     // Find the frame header (SOF) and read height/width.
     let i = 2;
@@ -231,4 +232,10 @@ test('prefixRelativeUrls only changes relative links', () => {
   assert.ok(outHtml.includes('href="#top"'));
   assert.ok(outHtml.includes('href="https://x.es/"'));
   assert.ok(outHtml.includes('href="/404.html"'));
+});
+
+test('fillPlaceholders fills known values, escapes them, and rejects unknown names', () => {
+  const details = { time: '10:00', place: 'A & B' };
+  assert.equal(fillPlaceholders('At {{time}} on {{ place }}', details), 'At 10:00 on A &amp; B');
+  assert.throws(() => fillPlaceholders('{{tiem}}', details), /tiem/);
 });

@@ -20,6 +20,17 @@ function unescapeAttr(value) {
   return String(value).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
+// Replaces {{time}}, {{place}} etc. with the values in site.config.js (details).
+// Unknown placeholders stop the build so a typo can't reach the live site.
+function fillPlaceholders(text, details = site.details) {
+  return String(text).replace(/\{\{\s*(\w+)\s*\}\}/g, (whole, name) => {
+    if (!Object.prototype.hasOwnProperty.call(details, name)) {
+      throw new Error(`Unknown placeholder ${whole}; add "${name}" to details in site.config.js`);
+    }
+    return escapeAttr(details[name]);
+  });
+}
+
 function attrValue(tag, attr) {
   const m = new RegExp(`\\s${attr}="([^"]*)"`).exec(tag);
   return m ? unescapeAttr(m[1]) : undefined;
@@ -73,7 +84,7 @@ function seoTags(lang, strings) {
   const page = site.pages[lang];
   const url = site.baseUrl + page.path;
   const other = lang === 'es' ? 'en' : 'es';
-  const image = `${site.baseUrl}/images/share-${lang}.jpg`;
+  const image = `${site.baseUrl}/images/og-image.jpg`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SportsClub',
@@ -86,11 +97,11 @@ function seoTags(lang, strings) {
     areaServed: 'Valencia, Spain',
     location: {
       '@type': 'Place',
-      name: 'Puente de Serranos',
-      address: 'Puente de Serranos, Valencia, Spain',
-      hasMap: site.mapUrl,
+      name: site.details.place,
+      address: `${site.details.place}, Valencia, Spain`,
+      hasMap: site.details.mapUrl,
     },
-    sameAs: [site.meetupUrl],
+    sameAs: [site.details.meetupUrl],
   };
   const tags = [
     `<link rel="canonical" href="${url}" />`,
@@ -116,7 +127,9 @@ function seoTags(lang, strings) {
   return tags.map((t) => (t ? '    ' + t : '')).join('\n');
 }
 
-function render(template, lang, english) {
+function render(rawTemplate, lang, rawEnglish) {
+  const template = fillPlaceholders(rawTemplate);
+  const english = Object.fromEntries(Object.entries(rawEnglish).map(([k, v]) => [k, unescapeAttr(fillPlaceholders(v))]));
   const es = spanishStrings(template);
   const strings = lang === 'en' ? { ...es, ...english } : es;
   let html = lang === 'en' ? translate(template, english) : template;
@@ -133,4 +146,4 @@ function render(template, lang, english) {
   return html;
 }
 
-module.exports = { render, spanishStrings, translate, prefixRelativeUrls, escapeText, escapeAttr };
+module.exports = { render, fillPlaceholders, spanishStrings, translate, prefixRelativeUrls, escapeText, escapeAttr };

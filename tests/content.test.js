@@ -2,7 +2,8 @@
 // These catch the usual mistakes when editing by hand. The finished pages are checked in build.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { read, exists, loadBrowserScript, html, textKeys, attrKeys } = require('./helpers.js');
+const { read, exists, loadBrowserScript, html, textKeys, attrKeys, localRefs } = require('./helpers.js');
+const site = require('../site.config.js');
 const U = require('../site-utils.js');
 
 const EN = { ...require('../locales/en.js') };
@@ -64,17 +65,12 @@ test('every #anchor link points to something on the page', () => {
 });
 
 test('every local file the page references exists', () => {
-  const srcAndHref = [...html.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]);
-  // srcset can list several files: "a.webp 800w, b.webp 1600w"
-  const srcset = [...html.matchAll(/\ssrcset="([^"]+)"/g)]
-    .flatMap((m) => m[1].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]));
-  const missing = [...srcAndHref, ...srcset]
-    .filter((ref) => !/^(https?:|mailto:|tel:|data:)/.test(ref))
-    .filter((ref) => !ref.endsWith('/')) // language pages (./ and en/) only exist after the build
-    .filter((ref) => !exists(ref));
+  const missing = localRefs(html)
+    .filter(({ ref }) => !ref.endsWith('/')) // language pages (./ and en/) only exist after the build
+    .filter(({ file }) => !exists(file))
+    .map(({ ref }) => ref);
   assert.deepEqual(missing, []);
 });
-
 test('the page loads nothing from other servers (fonts, scripts, styles and images are local)', () => {
   // External <a href> links are fine; anything the browser fetches on load is not,
   // because a slow outside server can make the page slow (and sends visitors' IPs elsewhere).
@@ -146,11 +142,39 @@ test('the ES/EN switch links to both language pages', () => {
   assert.match(html, /<a class="lang-btn" href="en\/"[^>]*data-lang="en"/);
 });
 
-test('the old illustration is gone', () => {
-  for (const old of ['images/share.jpg', 'images/illustration.webp', 'images/social-runners-share.png']) {
+test('old preview images are gone', () => {
+  for (const old of ['images/share.jpg', 'images/share-es.jpg', 'images/share-en.jpg',
+    'images/illustration.webp', 'images/social-runners-share.png']) {
     assert.ok(!exists(old), old + ' should be deleted');
   }
-  assert.doesNotMatch(html, /illustration|share\.jpg/);
+  assert.ok(exists('images/og-image.jpg'));
+});
+
+/* ---------- Run details live only in site.config.js ---------- */
+
+const ENGLISH_SOURCE = read('locales/en.js');
+
+test('index.html and locales/en.js only use placeholders that site.config.js defines', () => {
+  const used = [...(html + ENGLISH_SOURCE).matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]);
+  assert.ok(used.length > 0);
+  assert.deepEqual([...new Set(used)].filter((name) => !(name in site.details)), []);
+});
+
+test('run details are not written out by hand (use the {{placeholders}})', () => {
+  for (const [name, value] of Object.entries(site.details)) {
+    for (const [file, text] of [['index.html', html], ['locales/en.js', ENGLISH_SOURCE]]) {
+      assert.ok(!text.includes(value), `${file} contains "${value}"; write {{${name}}} instead`);
+    }
+  }
+});
+
+test('site.config.js details are filled in', () => {
+  for (const [name, value] of Object.entries(site.details)) {
+    assert.ok(typeof value === 'string' && value.trim(), name + ' is empty');
+  }
+  for (const key of ['meetupUrl', 'meetupEventsUrl', 'mapUrl']) {
+    assert.match(site.details[key], /^https:\/\//, key);
+  }
 });
 
 /* ---------- photos.js ---------- */
