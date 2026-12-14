@@ -1,13 +1,11 @@
-// Checks on the site's content and files: translations, links, images and photos.js.
-// These catch the usual mistakes when editing by hand.
+// Checks on the source files: the Spanish template (index.html), translations, links, images and photos.js.
+// These catch the usual mistakes when editing by hand. The finished pages are checked in build.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { read, exists, loadBrowserScript, html, textKeys, attrKeys } = require('./helpers.js');
 const U = require('../site-utils.js');
 
-const EN = loadBrowserScript('locales/en.js').LOCALE_EN;
-// Keys that script.js sets itself rather than reading from the page.
-const SCRIPT_KEYS = ['meta.title', 'meta.description', 'photos.open'];
+const EN = { ...require('../locales/en.js') };
 
 test('locales/en.js defines an English dictionary', () => {
   assert.equal(typeof EN, 'object');
@@ -20,7 +18,7 @@ test('every translatable text in index.html has an English version', () => {
 });
 
 test('locales/en.js has no leftover keys that the page no longer uses', () => {
-  const used = new Set([...textKeys(), ...attrKeys(), ...SCRIPT_KEYS]);
+  const used = new Set([...textKeys(), ...attrKeys()]);
   const unused = Object.keys(EN).filter((key) => !used.has(key));
   assert.deepEqual(unused, [], 'Remove these keys from locales/en.js or use them in index.html');
 });
@@ -37,7 +35,7 @@ test('each data-i18n key is used only once in the page', () => {
   assert.deepEqual(repeated, []);
 });
 
-test('data-i18n elements contain only text (switching language would wipe any tags inside)', () => {
+test('data-i18n elements contain only text (the English build replaces everything inside)', () => {
   const offenders = [];
   for (const m of html.matchAll(/<(\w+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) {
     if (m[3].includes('<')) offenders.push(m[2]);
@@ -72,6 +70,7 @@ test('every local file the page references exists', () => {
     .flatMap((m) => m[1].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]));
   const missing = [...srcAndHref, ...srcset]
     .filter((ref) => !/^(https?:|mailto:|tel:|data:)/.test(ref))
+    .filter((ref) => !ref.endsWith('/')) // language pages (./ and en/) only exist after the build
     .filter((ref) => !exists(ref));
   assert.deepEqual(missing, []);
 });
@@ -128,28 +127,30 @@ test('images have width/height and alt attributes', () => {
   }
 });
 
-test('structured data (JSON-LD) is valid JSON', () => {
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  assert.ok(blocks.length > 0);
-  for (const block of blocks) {
-    const data = JSON.parse(block[1]);
-    assert.equal(data['@context'], 'https://schema.org');
-  }
-});
-
-test('the share image used for link previews exists', () => {
-  const m = html.match(/property="og:image" content="https:\/\/socialrunners\.es\/([^"]+)"/);
-  assert.ok(m, 'og:image is missing');
-  assert.ok(exists(m[1]), m[1] + ' is missing');
-});
-
 test('scripts load in the right order (data and helpers before script.js)', () => {
   const order = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  const main = order.indexOf('script.js');
-  assert.ok(main > -1);
-  for (const dep of ['photos.js', 'locales/en.js', 'site-utils.js']) {
-    assert.ok(order.indexOf(dep) > -1 && order.indexOf(dep) < main, dep + ' must load before script.js');
+  assert.deepEqual(order, ['photos.js', 'site-utils.js', 'script.js']);
+});
+
+test('translations are not sent to the browser (each page is built in its own language)', () => {
+  assert.doesNotMatch(html, /locales\//);
+});
+
+test('the template has the SEO placeholder the build fills in', () => {
+  assert.match(html, /<!-- build:seo/);
+  assert.doesNotMatch(html, /rel="canonical"/, 'canonical links are added by the build');
+});
+
+test('the ES/EN switch links to both language pages', () => {
+  assert.match(html, /<a class="lang-btn" href="\.\/"[^>]*data-lang="es"/);
+  assert.match(html, /<a class="lang-btn" href="en\/"[^>]*data-lang="en"/);
+});
+
+test('the old illustration is gone', () => {
+  for (const old of ['images/share.jpg', 'images/illustration.webp', 'images/social-runners-share.png']) {
+    assert.ok(!exists(old), old + ' should be deleted');
   }
+  assert.doesNotMatch(html, /illustration|share\.jpg/);
 });
 
 /* ---------- photos.js ---------- */

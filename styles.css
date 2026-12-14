@@ -213,7 +213,19 @@ a:hover {
   cursor: pointer;
 }
 
-.lang-btn[aria-pressed="true"] {
+.lang-btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.lang-btn:hover {
+  color: var(--peach);
+}
+
+.lang-btn[aria-current="page"],
+.lang-btn[aria-current="page"]:hover {
   background: var(--blush);
   color: var(--ink);
 }
@@ -243,6 +255,62 @@ a:hover {
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) { transform: translateY(9px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+/* ---------- Language suggestion bar ---------- */
+.lang-suggest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.6rem 3rem 0.6rem 1.25rem;
+  position: relative;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.98rem;
+}
+
+.lang-suggest p {
+  margin: 0;
+  max-width: none;
+}
+
+.lang-suggest a {
+  font-weight: 650;
+}
+
+.lang-suggest-close {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- 404 ---------- */
+.not-found {
+  text-align: center;
+}
+
+.not-found h1 {
+  font-size: clamp(2rem, 1.4rem + 2.5vw, 3rem);
+  margin-bottom: 0.75rem;
+}
+
+.not-found h2 {
+  margin: 3.5rem 0 0.75rem;
+  font-size: 1.6rem;
+}
+
+.not-found p {
+  margin: 0 auto 1.5rem;
+}
 
 /* ---------- Sections ---------- */
 main > section {

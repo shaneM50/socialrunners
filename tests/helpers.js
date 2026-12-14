@@ -13,7 +13,7 @@ function exists(relativePath) {
   return fs.existsSync(path.join(ROOT, relativePath));
 }
 
-// Run a browser script (like locales/en.js or photos.js) and return what it put on `window`.
+// Run a browser script (like photos.js) and return what it put on `window`.
 function loadBrowserScript(relativePath) {
   const window = {};
   vm.runInNewContext(read(relativePath), { window }, { filename: relativePath });

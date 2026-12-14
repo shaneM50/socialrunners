@@ -4,53 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Social Runners Valencia | Running social a ritmo suave</title>
+    <title data-i18n="meta.title">Social Runners Valencia | Running social a ritmo suave</title>
     <meta
       name="description"
       content="Social Runners Valencia: un sábado al mes corremos 5 km a ritmo de conversación desde el Puente de Serranos y luego tomamos un café. Todos los niveles, en español e inglés."
+      data-i18n-attr="content:meta.description"
     />
-    <link rel="canonical" href="https://socialrunners.es/" />
     <meta name="theme-color" content="#2a1530" />
 
-    <!-- Open Graph / social sharing -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://socialrunners.es/" />
-    <meta property="og:site_name" content="Social Runners Valencia" />
-    <meta property="og:locale" content="es_ES" />
-    <meta property="og:locale:alternate" content="en_GB" />
-    <meta property="og:title" content="Social Runners Valencia | Running social a ritmo suave" />
-    <meta
-      property="og:description"
-      content="One Saturday a month, 10:00 at Puente de Serranos: an easy 5 km run, then coffee. All levels, Spanish and English."
-    />
-    <meta property="og:image" content="https://socialrunners.es/images/share.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="800" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- build:seo  (canonical, language links, social preview tags and structured data are added by tools/build.js) -->
 
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png" />
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
 
     <link rel="stylesheet" href="styles.css" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SportsClub",
-        "name": "Social Runners Valencia",
-        "url": "https://socialrunners.es/",
-        "sport": "Running",
-        "areaServed": "Valencia, Spain",
-        "location": {
-          "@type": "Place",
-          "name": "Puente de Serranos",
-          "address": "Puente de Serranos, Valencia, Spain",
-          "hasMap": "https://maps.app.goo.gl/UsYmmwjTz7rKwkni6"
-        },
-        "sameAs": ["https://www.meetup.com/valencia-social-runners/"]
-      }
-    </script>
   </head>
 
   <body>
@@ -82,8 +50,8 @@
           </ul>
 
           <div class="lang-toggle" role="group" aria-label="Idioma" data-i18n-attr="aria-label:nav.language">
-            <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="true">ES</button>
-            <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+            <a class="lang-btn" href="./" hreflang="es" lang="es" data-lang="es" aria-label="Español">ES</a>
+            <a class="lang-btn" href="en/" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a>
           </div>
 
           <a
@@ -236,7 +204,7 @@
       <!-- PHOTOS: filled from photos.js, hidden while that list is empty -->
       <section class="photos" id="photos" aria-labelledby="photos-title" hidden>
         <h2 id="photos-title" data-i18n="photos.title">Fotos de las quedadas</h2>
-        <ul class="photo-grid"></ul>
+        <ul class="photo-grid" data-open-label="Abrir foto" data-i18n-attr="data-open-label:photos.open"></ul>
       </section>
 
       <!-- FAQ -->
@@ -308,7 +276,6 @@
     </dialog>
 
     <script src="photos.js"></script>
-    <script src="locales/en.js"></script>
     <script src="site-utils.js"></script>
     <script src="script.js"></script>
   </body>

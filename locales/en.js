@@ -1,7 +1,7 @@
-// English translations.
-// The Spanish text lives directly in index.html, so you only edit Spanish there
-// and English here. Every key below matches a data-i18n (or data-i18n-attr) key in index.html.
-window.LOCALE_EN = {
+// English translations, used by tools/build.js to create the English page (/en/).
+// The Spanish text lives directly in index.html, so you edit Spanish there and English here.
+// Every key below matches a data-i18n (or data-i18n-attr) key in index.html; the tests check this.
+module.exports = {
   'meta.title': 'Social Runners Valencia | Easy-paced community runs',
   'meta.description':
     'Social Runners Valencia: one Saturday a month we run 5 km at a conversational pace from Puente de Serranos, then go for coffee. All levels, in Spanish and English.',

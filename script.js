@@ -2,6 +2,7 @@
   'use strict';
 
   const U = window.SiteUtils;
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
 
   /* ---------- Storage (guarded: can throw in some private modes) ---------- */
   const store = {
@@ -13,58 +14,70 @@
     },
   };
 
-  /* ---------- Localisation ---------- */
-  // Spanish is the text already written in index.html, so we read it from the page.
-  const metaDescription = document.querySelector('meta[name="description"]');
-  const textNodes = document.querySelectorAll('[data-i18n]');
-  const attrNodes = document.querySelectorAll('[data-i18n-attr]');
-
-  const ES = {
-    'meta.title': document.title,
-    'meta.description': metaDescription ? metaDescription.content : '',
-    'photos.open': 'Abrir foto',
+  /* ---------- Language ----------
+     Spanish (/) and English (/en/) are separate pages, so search engines can find both.
+     The ES/EN switch is a pair of links; we only remember the choice. */
+  const langLinks = document.querySelectorAll('.lang-btn[data-lang]');
+  const linkFor = (code) => {
+    const a = document.querySelector(`.lang-btn[data-lang="${code}"]`);
+    return a ? a.getAttribute('href') : null;
   };
 
-  textNodes.forEach((el) => {
-    ES[el.dataset.i18n] = U.normaliseText(el.textContent);
+  // When the page is opened straight from disk (file://), folders don't open their index.html.
+  if (location.protocol === 'file:') {
+    langLinks.forEach((a) => {
+      const href = a.getAttribute('href');
+      if (href.endsWith('/')) a.setAttribute('href', href + 'index.html');
+    });
+  }
+
+  langLinks.forEach((a) => {
+    a.addEventListener('click', () => store.set('preferredLanguage', a.dataset.lang));
   });
 
-  attrNodes.forEach((el) => {
-    U.parseAttrSpec(el.dataset.i18nAttr).forEach(([attr, key]) => {
-      if (!(key in ES)) ES[key] = el.getAttribute(attr) || '';
+  const saved = store.get('preferredLanguage');
+
+  // Someone who chose English before and lands on the Spanish home page goes to English.
+  // (Only an explicit earlier choice does this, so search engines always see both pages.)
+  if (lang === 'es' && saved === 'en' && linkFor('en')) {
+    location.replace(linkFor('en'));
+    return;
+  }
+
+  // First visit with a browser in the other language: offer a link, don't redirect.
+  const SUGGEST = {
+    en: { text: 'This page is also available in English.', link: 'Read in English', close: 'Dismiss' },
+    es: { text: 'Esta página también está en español.', link: 'Leer en español', close: 'Cerrar' },
+  };
+
+  const suggested = U.pickLanguage(null, navigator.language);
+  if (!saved && suggested !== lang && linkFor(suggested)) {
+    const s = SUGGEST[suggested];
+    const bar = document.createElement('div');
+    bar.className = 'lang-suggest';
+    bar.lang = suggested;
+
+    const text = document.createElement('p');
+    text.textContent = s.text + ' ';
+    const link = document.createElement('a');
+    link.href = linkFor(suggested);
+    link.textContent = s.link;
+    link.addEventListener('click', () => store.set('preferredLanguage', suggested));
+    text.appendChild(link);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'lang-suggest-close';
+    close.setAttribute('aria-label', s.close);
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      store.set('preferredLanguage', lang);
+      bar.remove();
     });
-  });
 
-  const LOCALES = { es: ES, en: window.LOCALE_EN || {} };
-  let currentLang = 'es';
-  const t = (key) => U.translate(LOCALES, currentLang, key);
-
-  function setLanguage(lang) {
-    if (!LOCALES[lang]) return;
-    currentLang = lang;
-
-    textNodes.forEach((el) => {
-      const value = t(el.dataset.i18n);
-      if (value) el.textContent = value;
-    });
-
-    attrNodes.forEach((el) => {
-      U.parseAttrSpec(el.dataset.i18nAttr).forEach(([attr, key]) => {
-        const value = t(key);
-        if (value) el.setAttribute(attr, value);
-      });
-    });
-
-    document.title = t('meta.title');
-    if (metaDescription) metaDescription.content = t('meta.description');
-    document.documentElement.lang = lang;
-
-    document.querySelectorAll('.lang-btn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
-    });
-
-    renderGallery();
-    store.set('preferredLanguage', lang);
+    bar.append(text, close);
+    const header = document.querySelector('.site-header');
+    if (header) header.after(bar);
   }
 
   /* ---------- Photo gallery (data in photos.js) ---------- */
@@ -72,35 +85,37 @@
   const photoSection = document.getElementById('photos');
   const photoGrid = photoSection ? photoSection.querySelector('.photo-grid') : null;
   const lightbox = document.querySelector('.lightbox');
+  // Gallery images live next to the Spanish page; from /en/ they are one folder up.
+  const imageBase = (document.querySelector('link[rel="stylesheet"]').getAttribute('href') || '')
+    .replace(/styles\.css$/, '') + 'images/gallery/';
 
   function openPhoto(photo) {
     if (!lightbox) return;
     const img = lightbox.querySelector('img');
-    const text = U.photoText(photo, currentLang);
-    img.src = 'images/gallery/' + photo.file;
+    const text = U.photoText(photo, lang);
+    img.src = imageBase + photo.file;
     img.alt = text;
     lightbox.querySelector('.lightbox-caption').textContent =
-      [text, U.formatPhotoDate(photo.date, currentLang)].filter(Boolean).join(', ');
+      [text, U.formatPhotoDate(photo.date, lang)].filter(Boolean).join(', ');
     if (typeof lightbox.showModal === 'function') lightbox.showModal();
     else window.open(img.src, '_blank');
   }
 
-  function renderGallery() {
-    if (!photoSection || !photoGrid || !photos.length) return;
+  if (photoSection && photoGrid && photos.length) {
     photoSection.hidden = false;
     const navItem = document.querySelector('.nav-photos');
     if (navItem) navItem.hidden = false;
+    const openLabel = photoGrid.dataset.openLabel || 'Open photo';
 
-    photoGrid.replaceChildren();
     photos.forEach((photo) => {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'photo-thumb';
-      btn.setAttribute('aria-label', t('photos.open') + ': ' + U.photoText(photo, currentLang));
+      btn.setAttribute('aria-label', openLabel + ': ' + U.photoText(photo, lang));
 
       const img = document.createElement('img');
-      img.src = 'images/gallery/' + photo.file;
+      img.src = imageBase + photo.file;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -108,7 +123,7 @@
       btn.addEventListener('click', () => openPhoto(photo));
       li.appendChild(btn);
 
-      const date = U.formatPhotoDate(photo.date, currentLang);
+      const date = U.formatPhotoDate(photo.date, lang);
       if (date) {
         const cap = document.createElement('span');
         cap.className = 'photo-date';
@@ -124,15 +139,6 @@
     // A click on the dark backdrop closes it.
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
   }
-
-  /* ---------- Language buttons ---------- */
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
-  });
-
-  const startLang = U.pickLanguage(store.get('preferredLanguage'), navigator.language);
-  if (startLang !== 'es') setLanguage(startLang);
-  else renderGallery();
 
   /* ---------- Mobile menu ---------- */
   const toggle = document.querySelector('.nav-toggle');

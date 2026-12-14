@@ -8,22 +8,37 @@ meets one Saturday a month at 10:00 on Puente de Serranos for an easy 5 km run, 
 
 Plain HTML, CSS and JavaScript. No framework and no dependencies to install.
 
+## Languages
+
+The site has two real pages, so search engines can find both:
+
+- **Spanish** at `/`, written directly in `index.html` (the template)
+- **English** at `/en/`, created by `npm run build` from `index.html` plus the translations in `locales/en.js`
+
+Every translatable element in `index.html` has a `data-i18n` key; `locales/en.js` has the English for
+each key. The tests fail if a key is missing on either side, and the build stops if an English
+translation is missing.
+
+The ES/EN switch links between the two pages and remembers the choice. A visitor whose browser is in the
+other language sees a small "This page is also available in English" bar instead of being redirected,
+so search engines always see both pages.
+
 ## Editing content
 
-- **Spanish** text is written directly in `index.html`.
-- **English** text is in `locales/en.js`. Each key matches a `data-i18n` attribute in `index.html`.
 - Run details (day, time, meeting point) appear in the hero, the 5 km card, the steps, the FAQ and the
-  closing section. Search for "Serranos" or "10:00" in both files to find them all.
+  closing section. Search for "Serranos" or "10:00" in `index.html` and `locales/en.js`.
+- Site-wide settings (domain, Meetup and map links) are in `site.config.js`.
 
-The page picks Spanish or English from the visitor's browser and remembers their choice. It uses the
-system font on each device, so it loads nothing from other servers.
-
-To preview, open `index.html` in a browser.
+To preview: open `index.html` for the Spanish template, or run `npm run build` and open
+`dist/index.html`, which links to the English page too.
 
 ## Photos
 
 The main photo is `images/group.jpg`, with `group.webp`, `group-800.jpg` and `group-800.webp`
 (smaller versions for phones). Replace all four to change it.
+
+Link previews (WhatsApp, social media) use `images/share-es.jpg` and `images/share-en.jpg`:
+the group photo with the name and run details, 1200×630.
 
 To add a photo to the gallery:
 
@@ -49,7 +64,8 @@ Needs Node.js 20 or newer; nothing to install. The tests check:
 - that links, anchors, images and scripts point at files and sections that exist
 - that the page loads nothing from other servers
 - that every entry in `photos.js` is complete, its file is in `images/gallery/`, and the list is newest first
-- that the build contains the whole site and none of the repo-only files
+- the built site: both pages fully in their language, canonical and hreflang links, social previews,
+  structured data, sitemap, robots.txt, the 404 page, and that no repo-only files are published
 
 ## Build
 
@@ -57,12 +73,16 @@ Needs Node.js 20 or newer; nothing to install. The tests check:
 npm run build
 ```
 
-Copies the website files into `dist/`, which is what gets published. Tests, README and other repo
-files are left out. If you add a new top-level file or folder to the site, add it to `SITE_FILES`
-in `tools/build.js` (a test will tell you if a referenced file is missing from the build).
+Creates `dist/`, which is what gets published:
 
-`_headers` sets security headers on Netlify, including a policy that only lets the page load files
-from this site.
+- `index.html` (Spanish) and `en/index.html` (English), each with its own canonical link, language
+  links (hreflang), social preview tags and structured data
+- `sitemap.xml` and `robots.txt` for search engines
+- `404.html`, shown by Netlify for any address that doesn't exist
+- the shared styles, scripts and images, and `_headers` (security headers for Netlify)
+
+Tests, translations, README and other repo files are left out. If you add a new top-level file or
+folder to the site, add it to `STATIC_FILES` in `tools/build.js`.
 
 ## Deploying
 
@@ -87,15 +107,18 @@ You can follow each run in the repo's **Actions** tab, and re-run a deploy there
 ## Structure
 
 ```text
-index.html          Page markup and Spanish content
+index.html          Spanish page, and the template for the English one
+locales/en.js       English translations (used by the build)
+site.config.js      Domain, Meetup and map links, language page paths
 styles.css          Styles
 site-utils.js       Small helpers used by script.js (tested in tests/)
-script.js           Language toggle, mobile menu, gallery, footer year
+script.js           Language switch, mobile menu, gallery, footer year
 photos.js           List of gallery photos
-locales/en.js       English translations
-images/             Photos, icons and the link-preview image (share.jpg)
+404.html            Page-not-found page
+images/             Photos, icons and link-preview images
 _headers            Netlify security headers
 tools/build.js      Builds dist/ for deployment
+tools/render.js     Creates each language's page from the template
 tests/              Tests, run with npm test
 .github/workflows/  Test and deploy workflow
 package.json        npm test and npm run build
